@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="RIYU Cosmic Field — osservatorio sperimentale di segnali astronomici reali."><title>RIYU COSMIC FIELD | Osservatorio</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="mast"><a class="brand" href="./"><span class="mark">◎</span><span>RIYU <b>COSMIC FIELD</b><small>RIYU STUDIO · REP LAB</small></span></a><div class="topmeta"><span id="clock">— UTC</span><span class="connection" id="connection"><i></i> IN ATTESA</span><a href="#method">Metodo</a></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">OSSERVATORIO DIGITALE</p><h1>Centro di osservazione</h1><p>Un unico campo matematico, alimentato da misure reali.</p></div><div class="tag">WEBGL / FFT <strong id="fftTag">32768</strong></div></section>
+<div class="layout">
+<aside class="panel sidebar"><h2>Sorgenti</h2><p class="tiny">Seleziona un'acquisizione.</p>
+<div id="sources" class="source-list">
+<button data-source="mag" class="source selected"><span><strong>Campo magnetico</strong><small>NOAA · RTSW</small></span><em>1 MIN</em></button>
+<button data-source="wind" class="source"><span><strong>Vento solare</strong><small>NOAA · RTSW</small></span><em>1 MIN</em></button>
+<button data-source="voyager" class="source"><span><strong>Voyager 1 / 2</strong><small>NASA · PWS</small></span><em>ARCHIVIO</em></button>
+<button data-source="pulsar" class="source"><span><strong>Pulsar</strong><small>Jodrell Bank</small></span><em>ARCHIVIO</em></button>
+<button data-source="radio" class="source"><span><strong>Radio JOVE</strong><small>MBO Observatory</small></span><em>DIRETTA*</em></button>
+<button data-source="local" class="source"><span><strong>File locale</strong><small>Audio / WAV / JSON RTSW</small></span><em>IMPORT</em></button></div>
+<div class="separator"></div>
+<h2>Acquisizione</h2><div id="sourceDetails"></div>
+<label id="fieldWrap">Canale fisico<select id="fieldSelect"></select></label>
+<div id="noaaControls"><button id="connect" class="primary">Acquisisci misure</button><label class="inline"><input type="checkbox" id="poll"> Aggiorna ogni 60 secondi</label></div>
+<div id="audioControls" hidden><label>File audio o JSON<input type="file" id="file" accept="audio/*,.wav,.flac,.json"></label><label>URL media HTTPS<input id="mediaUrl" type="url" placeholder="https://…"></label><label>Tipo di media<select id="mediaKind"><option value="archive">Archivio audio</option><option value="live">Flusso in diretta</option><option value="sonification">Sonificazione</option></select></label><button id="loadMedia" class="primary">Collega media</button><p class="tiny">La sorgente deve permettere accesso CORS. Nessun proxy.</p></div>
+<button id="stop" class="secondary">Ferma acquisizione</button>
+<p id="sourceStatus" role="status" aria-live="polite" class="statusline">Nessun dato ancora ricevuto.</p></aside>
+<div class="workspace">
+<div class="metrics"><article class="metric"><span>CAMPIONI</span><strong id="count">—</strong><small id="sampleRate">Frequenza —</small></article><article class="metric"><span>RMS</span><strong id="rms">—</strong><small id="unit">Unità —</small></article><article class="metric"><span>FREQ. DOMINANTE</span><strong id="peak">—</strong><small id="resolution">Risoluzione —</small></article><article class="metric"><span>ULTIMA MISURA</span><strong id="lastTime">—</strong><small id="age">UTC · —</small></article></div>
+<section class="panel field-panel" id="fieldPanel"><div class="panel-head"><div><h2>Campo di correlazione</h2><p>Ritratto di fase · x(t) × x(t − τ)</p></div><button id="full" class="iconbtn" title="Schermo intero" aria-label="Schermo intero">⛶</button></div>
+<div class="field-viewport"><canvas id="field" aria-label="Densità delle coppie di campioni nel piano di fase"></canvas><div class="field-axis xaxis">x(t) →</div><div class="field-axis yaxis">x(t − τ) ↑</div><div id="empty" class="empty"><span class="empty-icon">◎</span><strong>In attesa di un segnale</strong><p>Acquisisci una sorgente o importa una registrazione.</p></div></div>
+<div class="field-foot"><span id="extent">Scala fisica: —</span><span id="embeddingStats">Coppie: —</span><span class="gradient"><i></i> Densità relativa</span></div></section>
+<div class="charts">
+<section class="panel chart"><div class="panel-head"><div><h2>Forma d'onda</h2><p id="waveLabel">Campioni originali · ampiezza</p></div></div><canvas id="wave" aria-label="Grafico della forma d'onda"></canvas><div id="waveAxis" class="chart-foot">Tempo →</div></section>
+<section class="panel chart"><div class="panel-head"><div><h2>Spettro FFT</h2><p>Hann · ampiezza logaritmica</p></div></div><canvas id="spectrum" aria-label="Grafico delle frequenze"></canvas><div id="fftAxis" class="chart-foot">Frequenza →</div></section></div>
+<section class="panel chart water"><div class="panel-head"><div><h2>Spettrogramma</h2><p>Frequenza × tempo · storia delle finestre reali</p></div><button id="clear" class="iconbtn">Azzera</button></div><canvas id="waterfall" aria-label="Spettrogramma temporale"></canvas><div id="waterAxis" class="chart-foot">Tempo → · frequenza ↑</div></section>
+<section class="panel playback"><div class="panel-head"><div><h2>Ascolto del segnale</h2><p id="audioNote">Audio non disponibile per le misure lente senza sonificazione esplicita.</p></div></div><audio id="audio" controls preload="metadata" crossorigin="anonymous"></audio><button id="sonify" class="secondary" disabled>Ascolta conversione accelerata</button><button id="export" class="secondary" disabled>Esporta campioni e metadati JSON</button></section>
+</div>
+<aside class="panel controls"><h2>Analisi del campo</h2>
+<label>FFT massima<select id="fft"><option>1024</option><option>4096</option><option>8192</option><option>16384</option><option selected>32768</option></select></label>
+<label>Sensibilità visiva <output id="gainLabel">×3.16</output><input type="range" id="gain" min="0" max="40" value="10" step="1"></label>
+<label>Ritardo τ <output id="lagLabel">1 campione</output><input type="range" id="lag" min="1" max="128" value="1"></label>
+<label>Fondo spettro <output id="floorLabel">−120 dB</output><input type="range" id="floor" min="-180" max="-40" value="-120" step="5"></label>
+<label>Scala del campo<select id="scale"><option value="auto">Automatica (±4 RMS AC)</option><option value="fixed">Fissa (unità originali)</option></select></label>
+<label id="fixedWrap" hidden>Estensione ±<input id="fixed" type="number" min="0.000000001" step="any" value="1"></label>
+<p class="tiny">Il guadagno modifica la visibilità, non la misura. Una FFT maggiore migliora la risoluzione solo se esistono campioni sufficienti.</p>
+<div class="separator"></div><h2>Tracciabilità</h2><dl id="metadata"><dt>Fonte</dt><dd>—</dd><dt>Modalità</dt><dd>—</dd><dt>Provenienza</dt><dd>—</dd><dt>Acquisizione UTC</dt><dd>—</dd></dl>
+<div class="separator"></div><h2>Registro</h2><ol id="log" class="log"><li>Motore in attesa.</li></ol></aside>
+</div>
+<section id="method" class="panel method"><h2>Metodo e limiti</h2><div class="method-grid"><article><h3>Una relazione matematica</h3><p>Le coppie di campioni a distanza τ costruiscono la densità di occupazione del piano; WebGL visualizza questa densità. Nessuna forma o animazione casuale viene iniettata nel campo.</p></article><article><h3>Misure e frequenze</h3><p>Le misure al minuto non sono radiofrequenze. La FFT mostra solo la banda consentita dal campionamento; l’audio accelerato è esplicitamente una sonificazione. Le registrazioni audio possono essere demodulate o elaborate.</p></article><article><h3>Provenienza</h3><p>Fonte, unità, timestamp, campionamento e trasformazioni sono dichiarati. Un guasto non genera un segnale sostitutivo. Il ritratto di fase non dimostra l’esistenza di un campo fisico né di un messaggio.</p></article></div><p><a href="https://www.weather.gov/media/notification/pdf_2026/scn26-21_Data_Format_Changes_Impacting_SWPC_Products.pdf" target="_blank" rel="noopener">NOAA: specifica RTSW</a> · <a href="https://space.physics.uiowa.edu/plasma-wave/voyager-audio.html" target="_blank" rel="noopener">Voyager PWS</a> · <a href="https://rag.mbo.org.au/jove_audio/" target="_blank" rel="noopener">MBO Radio JOVE</a></p></section>
+</main><footer>RIYU STUDIO · COSMIC FIELD / v0.1.0 · Esperimento indipendente, non affiliato agli enti delle sorgenti.</footer>
+<script type="module" src="src/app.js"></script></body></html>
