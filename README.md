@@ -1,39 +1,74 @@
-# RIYU COSMIC FIELD
-RIYU STUDIO · REP LAB — osservatorio sperimentale indipendente, v0.1.0.
+# RIYU COSMIC FIELD v0.3.0 — Live Observatory (preview)
 
-## Avvio
-Nessun backend, servizio privato, token, libreria CDN o installazione in IAM. Servire la directory via HTTP locale:
-```bash
-python3 -m http.server 8765
-```
-Aprire http://localhost:8765/ . Non usare file:// perché l'app utilizza moduli ES.
-Per GitHub Pages selezionare **Settings → Pages → Deploy from a branch → main / (root)**, dopo avere caricato i file. Il repository deve essere pubblico come richiesto dal progetto. Non pubblicare l'archivio privato originale o dati di IAM.
+Independent open-source browser experiment. No backend, IAM access, archive download,
+simulated observation or substitute signal. Previous versions remain available in Git history.
+The approved artwork and original RIYU marks are included locally.
+Michroma remains the title font; illustrations are contextual, not live images.
 
-## Uso
-1. Campo magnetico o vento solare: selezionare canale, acquisire le misure e, se desiderato, aggiornare ogni minuto.
-2. Voyager e pulsar: aprire l'archivio ufficiale, scaricare una registrazione e importare il file. Non sono dirette.
-3. Radio JOVE: il link pubblico conduce al ricevitore originale. Per l'analisi nel sito è necessario un URL media HTTPS accessibile via CORS e autorizzato dal gestore. Il flusso diretto non è ancora integrato con un URL preconfigurato.
-4. Si possono anche importare file locali o JSON RTSW; la provenienza di un file utente non è autenticata.
-5. Il dispositivo non genera forme o segnali di riserva. Se la fonte non risponde, lo stato è esplicito; eventuale ultima misura conservata non è nuova telemetria.
+## Acquisition
+- NOAA RTSW magnetic field and solar wind: updated every minute.
+- USGS BOU ground field and INTERMAGNET best-available XYZF: rolling two-hour
+  UTC request ending ten minutes earlier, refreshed every five minutes.
+  Missing components are independent; 99999 is not a measurement.
+- ORFEUS public JSON WebSocket: subscribe to BE.ANSA (Belgium), use the first
+  valid channel only, retain up to 32768 consecutive samples, reset on gaps.
+  Channel and cadence come from the packet. Raw digital counts.
+  EarthScope Dataselect is deliberately not polled.
+- Candidate receiver streams: Cumiana, Todmorden, Warsaw and MBO.
+  CORS-enabled HTTPS audio required. Failed connections are retried, with bounded
+  backoff. No HTTP fallback. e-CALLISTO remains unavailable until its continuous
+  adapter is validated.
+- Only the selected source is connected, preventing needless provider requests.
+  Reconnect is automatic while the page is open and acquisition is enabled.
+  Stale or missing measurements never produce an active indicator.
+  The last valid window is retained on failure and explicitly marked not live.
+- Astronomy tab: LTE / IMCCE Miriade VOTable, 90 daily geocentric predicted
+  epochs for a selected comet. Predictions are separate from signal acquisition;
+  nearest daily sample is not a computed exact close approach.
 
-## Motore e tracciabilità
-Evoluzione del RIYU Audio Field IAM STEP294/295B: conserva il contesto WebGL e il quad di rendering, la struttura HTML/CSS/JS e Web Audio; sostituisce le quattro modalità procedurali con l'unica relazione di ritardo x(t),x(t−τ). Densità di occupazione su 256×256, colore logaritmico e guadagno puramente visivo. La forma emerge dai campioni e dal ritardo scelto; non è una mappa fisica dello spazio. Nessun tempo artificiale, rumore, seed, sorgente casuale o oscillatore alimenta il campo.
+## Engine
+Float64 radix-2 Hann FFT up to 32768, down to 64 actual samples; no zero
+padding. Delay-pair density rendered with WebGL, relative spectrum, and
+spectrogram referenced to one original signal unit (values above its
+display range clip, not measurements). Original data and provenance exported
+on request. Audio from numeric samples is an explicit sonification, never
+the original RF waveform. Time scale, sample rate, units and UTC shown.
+The engine does not improve the receiver's physical sensitivity.
+Context images are not an interactive or calibrated 3D model.
 
-FFT radix-2 in Float64, finestra Hann, detrend medio, normalizzazione per guadagno coerente; fino a 32768 campioni **reali**. La risoluzione è Fs/N. L'ampiezza spettrale è espressa in dB rispetto a una unità del dato; non è una sensibilità radiometrica calibrata. Per i dati RTSW viene selezionata l'ultima sequenza contigua da un solo satellite attivo, senza interpolare lacune. Il grafico conserva ampiezze fisiche originali e metadati. Il ritratto di fase utilizza normalizzazione esplicita ±4 RMS AC o scala fissa. Il segnale audio passa per la decodifica del browser e può essere ricampionato. Non è un'estrazione I/Q originale.
+## Audit performed 2026-12-23
+HTTP requests with Origin https://mixmorfeus.github.io and real responses:
+- NOAA MAG: 1,585,887 bytes, CORS *, 1438 contiguous samples each channel,
+  FFT 1024, latest 13:06 UTC.
+- NOAA WIND: 2,713,997 bytes, CORS *, 193 contiguous samples each channel,
+  FFT 128, latest 13:05 UTC.
+- USGS BOU: 9940 bytes, CORS *, 121 samples, FFT 64, latest 12:59 UTC.
+- INTERMAGNET ARS (Russia): 8738 bytes, CORS *, 120 contiguous samples X/Y/Z,
+  FFT 64, latest 12:58 UTC. F unavailable (fill values).
+- AQU/DUR Italy, NGK Germany, ABG India, BMT China, KAK Japan, AAE Ethiopia:
+  HAPI 1405, time outside valid range; valid catalogue IDs, not currently available.
+- ORFEUS: WebSocket accepted the Pages Origin; station list and BE.ANSA
+  waveform received, first HNE packet 412 samples at 200 Hz.
+  Second capture: three consecutive HNZ packets, 1236 samples total, FFT 1024, 1233 plotted pairs; latest 13:13:00.205 UTC.
+- Miriade: HTTP 200, CORS *, 49,902 bytes, 90 VOTable rows for 2P
+  from 2026-12-23 to 2027-03-22. XML fields and rows inspected.
+- VLF receiver links: HTTP 404, no CORS; not operational. MBO HTTPS candidate:
+  503 at port 8000, 404 on default HTTPS port; provider advertises HTTP.
+- npm test: 21 tests passed, including three actual ARS rows supplied by
+  the owner, HAPI errors, FFT, rolling UTC range, stale rejection, backoff,
+  packet/channel boundaries and media MIME checks. Other test values are fixtures.
+- Static JS and HTML association checks and simulated DOM startup, source switching and stop test performed. Browser/WebGL/mobile
+  rendering and actual audio playback are not yet certified. This is a preview,
+  not a fully validated production release.
 
-Sonificazione opzionale per i dati NOAA: rimozione media, normalizzazione di picco, interpolazione lineare a 8000 campioni/s, riproduzione corrispondente a 200 campioni originali/s. Accelerazione 12000× rispetto al campione/minuto. L'audio così prodotto non viene reinserito nel motore. Non è un suono misurato.
+## Providers
+https://services.swpc.noaa.gov/
+https://geomag.usgs.gov/ws/data/
+https://imag-data.bgs.ac.uk/GIN_V1/hapi/catalog
+https://orfeus-eu.org/data/odc/realtime/
+https://abelian.vvsindia.com/vlf/vlf.html
+https://rag.mbo.org.au/jove/
+https://ssp.imcce.fr/webservices/miriade/api/ephemcc/
 
-Lo spettrogramma conserva massimo 120 finestre successive, non un archivio permanente; con NOAA si aggiorna solo a nuova misura. L'esportazione JSON conserva il payload ricevuto (NOAA) e l'ultima finestra di campioni analizzata; per audio non salva automaticamente l'intero flusso.
-
-## Fonti e licenze
-- NOAA SWPC RTSW — [specifica aggiornata 2026](https://www.weather.gov/media/notification/pdf_2026/scn26-21_Data_Format_Changes_Impacting_SWPC_Products.pdf); [magnetometro](https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json), [vento](https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json).
-- NASA / University of Iowa — [Voyager PWS audio](https://space.physics.uiowa.edu/plasma-wave/voyager-audio.html) e [metadati PDS](https://pds.nasa.gov/ds-view/pds/viewBundle.jsp?identifier=urn%3Anasa%3Apds%3Avoyager1.pws.wf). I dati sono acquisiti con AGC; possibili lacune e rumori strumentali. L'archivio audio dell'università ha proprie condizioni: nessun file viene redistribuito dal progetto.
-- University of Manchester — [Jodrell Bank Pulsar Sounds](https://www.jb.man.ac.uk/pulsar/Education/Sounds/).
-- MBO Radio Astronomy — [Radio JOVE live](https://rag.mbo.org.au/jove_audio/), [documentazione ricevitore](https://rag.mbo.org.au/jove/); possibili interferenze terrestri e riavvio del flusso ogni ora.
-- GitHub Pages — [configurazione sito statico](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
-Le fonti sono documentate e linkate; l'accesso remoto dal browser e il CORS non sono stati verificati nel workspace. Nessuna affiliazione con NASA, NOAA o gli osservatori. Non si dimostra un messaggio, origine intelligente o nuova scoperta da un'immagine del campo.
-
-## Collaudo
-`npm test`: 7 test numerici/validazione passati. Il test FFT verifica la frequenza e ampiezza della sinusoide di riferimento (test sintetico isolato, 32768 campioni, ampiezza 1e-6).
-`node tests/browser.test.cjs`: test end-to-end con Playwright e Chromium (se installati). Impostare CHROMIUM_PATH se serve. Il tentativo in questo workspace è stato bloccato dall'assenza del binario Chromium. Non dichiarato superato. I test sintetici non alimentano l'app pubblica.
+Code: MIT. RIYU marks, illustrations, fonts and provider data are not
+relicensed under MIT. No provider affiliation or endorsement implied.

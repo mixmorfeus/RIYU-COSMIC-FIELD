@@ -1,5 +1,5 @@
 // Signal mathematics. No source-specific geometry, pseudorandom values or hidden oscillators.
-export const FFT_SIZES=[256,512,1024,2048,4096,8192,16384,32768];
+export const FFT_SIZES=[64,128,256,512,1024,2048,4096,8192,16384,32768];
 export function windowSize(length,requested=32768){
   return FFT_SIZES.filter(n=>n<=length && n<=requested).at(-1)||0;
 }
@@ -7,7 +7,7 @@ export function statistics(samples){
   if(!samples.length)return {mean:0,rms:0,peak:0,acRms:0};
   let sum=0,sq=0,peak=0;
   for(const x of samples){
-    if(!Number.isFinite(x))throw new Error('Campione non valido');
+    if(!Number.isFinite(x))throw new Error('Invalid sample');
     sum+=x;sq+=x*x;peak=Math.max(peak,Math.abs(x));
   }
   const mean=sum/samples.length;
@@ -52,7 +52,7 @@ export function spectrum(samples,sampleRate,requested=32768){
 // Delay embedding: x(t), x(t-lag). A 2D histogram is built only from measured samples.
 // Display normalization is explicit and does not change the stored samples or FFT.
 export function embedding(samples,lag=1,size=256,scale=0){
-  if(!Number.isInteger(size)||size<16||size>512)throw new Error('Griglia non valida');
+  if(!Number.isInteger(size)||size<16||size>512)throw new Error('Invalid grid');
   lag=Math.max(1,Math.floor(lag));const s=statistics(samples);
   const extent=scale>0?scale:Math.max(s.acRms*4,1e-20);
   const grid=new Uint32Array(size*size);
@@ -73,3 +73,11 @@ export function densityPixels(field){
   return p;
 }
 export function spectralDb(x,reference=1){return 20*Math.log10(Math.max(1e-20,x/Math.max(1e-20,reference)));}
+
+// Pearson correlation between the exact delayed pairs, independent of display contrast.
+export function lagCorrelation(samples,lag){
+ const n=samples.length-lag;if(n<2)return null;let x=0,y=0;
+ for(let i=lag;i<samples.length;i++){x+=samples[i];y+=samples[i-lag];}x/=n;y/=n;
+ let xy=0,xx=0,yy=0;for(let i=lag;i<samples.length;i++){const a=samples[i]-x,b=samples[i-lag]-y;xy+=a*b;xx+=a*a;yy+=b*b;}return xx&&yy?xy/Math.sqrt(xx*yy):null;
+}
+export function contrastGamma(value){return 2**(1-3*value/40);}
