@@ -1,8 +1,8 @@
-import {statistics,spectrum,embedding,densityPixels,spectralDb,lagCorrelation,contrastGamma} from './signal.js';
-import {SOURCES,fetchObservation,isFresh,ageMinutes,retryDelay,probeAudio} from './sources.js';
-import {fetchComet} from './events.js';
-import {appendPacket} from './seismic.js';
-import {FieldRenderer} from './shader.js';
+import {statistics,spectrum,embedding,densityPixels,spectralDb,lagCorrelation,contrastGamma} from './signal.js?v=030-root1';
+import {SOURCES,fetchObservation,isFresh,ageMinutes,retryDelay,probeAudio} from './sources.js?v=030-root1';
+import {fetchComet} from './events.js?v=030-root1';
+import {appendPacket} from './seismic.js?v=030-root1';
+import {FieldRenderer} from './shader.js?v=030-root1';
 const $=id=>document.getElementById(id);
 const audio=$('audio');let ws=null,wsWatch=null,wsData=null;let failures=0,streamStarted=0,lastPlayback=-1,lastPlaybackAt=0,cometRequest=null;let observation=null;let selected='mag',current=null,raw=null,controller=null,pollTimer=null,epoch=0,renderer=null,lastAnalysis=0,ctx=null,analyser=null,mediaURL=null,mediaMeta=null,history=[],lastStamp='',sonic=null,sonicURL=null;
 const fmt=(n,d=3)=>Number.isFinite(n)?Number(n.toPrecision(d)).toLocaleString('en-US',{maximumSignificantDigits:d}):'—';
