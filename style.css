@@ -2,20 +2,14 @@
 @media(max-width:1120px){.layout{grid-template-columns:220px minmax(0,1fr)}.controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 18px}.controls h2,.controls .separator,.controls .tiny,.controls .log,.controls dl{grid-column:1/-1}.controls dl{display:grid;grid-template-columns:120px 1fr}.controls dt{margin:3px}.controls dd{margin:3px}.controls .separator{margin:9px 0}}
 @media(max-width:700px){main{padding:0 12px 24px}.mast{padding:15px 12px}.topmeta{gap:9px;font-size:10px}.topmeta #clock{display:none}.brand{font-size:12px;letter-spacing:1px}.brand small{font-size:8px}.layout{display:flex;flex-direction:column}.sidebar,.workspace,.controls{width:100%}.source-list{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.charts,.method-grid{grid-template-columns:1fr}.intro{margin:18px 0;align-items:start}.intro .tag{display:none}.controls{display:block}.controls dl{display:block}.field-viewport{height:330px}.topmeta a{display:none}}
 
-/* RIYU identity — approved palette and original assets */
-:root{--bg:#080F13;--panel:#0C2025;--line:#205D60;--accent:#85B0AE;--text:#E1EBEA;--muted:#85B0AE}
-body{background:radial-gradient(ellipse at 50% 0%,#14383C 0%,#080F13 65%)}
-.mast{background:linear-gradient(110deg,#080F13,#0C2025);border-color:#205D60}
-.brand .mark{width:58px;height:58px;object-fit:contain;display:block}
-.brand b{font-family:Michroma,system-ui,sans-serif;font-weight:400;letter-spacing:1.5px}
-.panel,.metric{background:linear-gradient(145deg,#14383C88,#0C2025e8);border-color:#205D60;box-shadow:inset 0 1px 0 #85B0AE20,0 6px 20px #080F1340;backdrop-filter:blur(12px)}
-.source,.secondary{background:#0C2025;border-color:#205D60}
-.source:hover,.secondary:hover{background:#14383C}
-.source.selected{background:#14383C;border-color:#378D8C}
-.primary{background:linear-gradient(135deg,#85B0AE,#378D8C);border-color:#85B0AE;color:#080F13}
-.primary:hover{background:#85B0AE}
-input,select{background:#080F13;border-color:#205D60}
-.sidebar h2,.controls h2{color:#E1EBEA}
-footer{display:flex;align-items:center;gap:18px;background:#080F13}
-.riyu-signature{width:100px;height:58px;object-fit:contain}
-@media(max-width:700px){.brand .mark{width:40px;height:40px}.brand b{letter-spacing:.3px;font-size:10px}footer{padding:14px;gap:10px}.riyu-signature{width:70px}}
+/* Earth & Cosmos / Pure Spectrum */
+:root{--bg:#090D14;--panel:#111925;--line:#35475e;--accent:#8CCBE8;--text:#E8EDF2;--muted:#a9b8cb;--orange:#D8B477}
+body{background:radial-gradient(ellipse at 50% 0%,#192A40,#090D14 65%)}
+.mast{background:#090D14}.brand .mark{width:48px;height:48px;object-fit:contain;display:block}.brand b,h1{font-family:Michroma,system-ui,sans-serif;font-weight:400}.brand b{letter-spacing:1px}
+.panel,.metric{background:linear-gradient(145deg,#192A40,#111925 75%);border-radius:8px;box-shadow:inset 0 1px 0 #ffffff0c}
+.source,.secondary{background:#192A40;border-color:#35475e}.source:hover,.secondary:hover{background:#243c56}.source.selected{background:#294663;border-color:#8CCBE8}
+.primary{background:#477FA9;border-color:#8CCBE8;color:#fff}.primary:hover{background:#31567D}input,select{background:#090D14;border-color:#43536B}.sidebar h2,.controls h2{color:#E8EDF2}
+.domain-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.domain-nav button{background:#111925;color:#a9b8cb;border:1px solid #35475e;border-radius:6px;padding:12px;font:12px Michroma,system-ui,sans-serif}.domain-nav button.selected{background:#31567D;color:#fff;border-color:#8CCBE8}
+.context{display:grid;grid-template-columns:1fr minmax(180px,55%);align-items:center;min-height:200px;background:#060910;border:1px solid #35475e;border-radius:8px;overflow:hidden;margin-bottom:12px}.context>div{padding:24px}.context h2{font:22px Michroma,system-ui,sans-serif;margin:12px 0;color:#E8EDF2}.context p{max-width:45ch}.context a{display:inline-block;margin-top:12px;font-size:11px}.context img{height:220px;max-width:100%;width:100%;object-fit:contain;background:#060910}
+footer{display:flex;align-items:center;gap:15px}.riyu-signature{width:90px;height:56px;object-fit:contain}
+@media(max-width:700px){.brand .mark{width:36px;height:36px}.brand b{font-size:10px;letter-spacing:0}.context{grid-template-columns:1fr;min-height:0}.context img{height:180px}.context>div{padding:15px}.domain-nav button{font-size:10px;padding:9px 3px}footer{padding:12px}.riyu-signature{width:64px}}

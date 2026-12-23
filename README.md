@@ -1,39 +1,86 @@
-# RIYU COSMIC FIELD
-RIYU STUDIO · REP LAB — osservatorio sperimentale indipendente, v0.1.0.
+# RIYU COSMIC FIELD — v0.2.0 Observatory Upgrade
 
-## Avvio
-Nessun backend, servizio privato, token, libreria CDN o installazione in IAM. Servire la directory via HTTP locale:
-```bash
-python3 -m http.server 8765
-```
-Aprire http://localhost:8765/ . Non usare file:// perché l'app utilizza moduli ES.
-Per GitHub Pages selezionare **Settings → Pages → Deploy from a branch → main / (root)**, dopo avere caricato i file. Il repository deve essere pubblico come richiesto dal progetto. Non pubblicare l'archivio privato originale o dati di IAM.
+Independent experimental observatory by RIYU STUDIO / REP LAB.
 
-## Uso
-1. Campo magnetico o vento solare: selezionare canale, acquisire le misure e, se desiderato, aggiornare ogni minuto.
-2. Voyager e pulsar: aprire l'archivio ufficiale, scaricare una registrazione e importare il file. Non sono dirette.
-3. Radio JOVE: il link pubblico conduce al ricevitore originale. Per l'analisi nel sito è necessario un URL media HTTPS accessibile via CORS e autorizzato dal gestore. Il flusso diretto non è ancora integrato con un URL preconfigurato.
-4. Si possono anche importare file locali o JSON RTSW; la provenienza di un file utente non è autenticata.
-5. Il dispositivo non genera forme o segnali di riserva. Se la fonte non risponde, lo stato è esplicito; eventuale ultima misura conservata non è nuova telemetria.
+## Run
+A static ES-module app; no private server, API key or backend required. Run
+`python3 -m http.server 8765` and open http://localhost:8765/ (not file://).
+GitHub Pages can serve it from a branch or subdirectory.
 
-## Motore e tracciabilità
-Evoluzione del RIYU Audio Field IAM STEP294/295B: conserva il contesto WebGL e il quad di rendering, la struttura HTML/CSS/JS e Web Audio; sostituisce le quattro modalità procedurali con l'unica relazione di ritardo x(t),x(t−τ). Densità di occupazione su 256×256, colore logaritmico e guadagno puramente visivo. La forma emerge dai campioni e dal ritardo scelto; non è una mappa fisica dello spazio. Nessun tempo artificiale, rumore, seed, sorgente casuale o oscillatore alimenta il campo.
+## Observation domains
+- **Earth:** USGS Boulder X magnetic component (2025-01-01 archive, IAGA2002);
+  EarthScope IU.LCO.00.BHZ (2018-11-01 20:12:12–20:35:33 UTC archive, GeoCSV).
+  Seismic amplitudes are uncalibrated digital counts. EarthScope archive queries
+  are manual, never polled. Schumann resonance archive is a reference only;
+  the raw-file adapter is not yet implemented.
+- **Sun:** NOAA SWPC RTSW minute magnetic and solar wind observations, optionally
+  refreshed every 60 s. Data can be delayed.
+- **Deep space:** Voyager PWS archive (one direct published Jupiter-encounter
+  MP3 preset, 1979-03-05); pulsar archive and Radio JOVE reference. Direct
+  remote media requires CORS and may fail. Playback is not a live transmission.
+- Local audio or original NOAA JSON remains available in every domain.
 
-FFT radix-2 in Float64, finestra Hann, detrend medio, normalizzazione per guadagno coerente; fino a 32768 campioni **reali**. La risoluzione è Fs/N. L'ampiezza spettrale è espressa in dB rispetto a una unità del dato; non è una sensibilità radiometrica calibrata. Per i dati RTSW viene selezionata l'ultima sequenza contigua da un solo satellite attivo, senza interpolare lacune. Il grafico conserva ampiezze fisiche originali e metadati. Il ritratto di fase utilizza normalizzazione esplicita ±4 RMS AC o scala fissa. Il segnale audio passa per la decodifica del browser e può essere ricampionato. Non è un'estrazione I/Q originale.
+Context images are separate from signal rendering. The Earth image is a
+NASA/GSFC Blue Marble composite; solar context is an archived SDO/AIA
+171 Å image (2026-09-03); Voyager is a NASA/JPL-Caltech artist concept, not
+live navigation or ephemeris. These images may fail to load offline.
+The official RIYU PNG marks are unchanged. Michroma is loaded from Google
+Fonts with a system fallback.
 
-Sonificazione opzionale per i dati NOAA: rimozione media, normalizzazione di picco, interpolazione lineare a 8000 campioni/s, riproduzione corrispondente a 200 campioni originali/s. Accelerazione 12000× rispetto al campione/minuto. L'audio così prodotto non viene reinserito nel motore. Non è un suono misurato.
+## Mathematical method
+One deterministic pipeline: delay pairs x(t), x(t−τ), histogram density,
+WebGL rendering. No noise, shapes or oscillators are injected. Pearson r
+is computed on the delayed pairs themselves. A monotonic power-law contrast
+replaces saturating exponential gain. It cannot improve instrument sensitivity.
+Scale is centered, ±4 AC RMS or an explicitly fixed physical extent.
+FFT radix-2 Float64, mean removal, Hann window and coherent-gain correction;
+64–32768 real samples, no padding. Bin width Fs/N. A small FFT has coarse
+resolution. Amplitudes in the spectrum and waterfall are relative to each
+window's own peak; these displays do **not** compare absolute amplitude
+across windows. No DC bin is used in the displayed spectrum. History retains
+up to 120 actual analysis windows, not a persistent archive.
+NOAA retains all separate continuous segments of the latest active spacecraft
+within the last day; the latest segment is the default. Select an earlier
+segment when needed. Invalid, other/duplicate/out-of-day rows and samples outside
+the selected segment are reported separately. Gaps are never interpolated for
+analysis; no cross-gap pairs or FFT. GeoCSV and IAGA adapters likewise split gaps.
+Sonification is explicit and uses normalization and linear interpolation to
+8 kHz at a playback rate of at least 200 original samples/s; the signal
+analysis remains on the original samples. Audio playback is browser-decoded,
+uncalibrated, possibly resampled; it is not raw I/Q radio data.
+No signal is generated when a source fails. Last valid data may remain
+visible with an unavailable status.
 
-Lo spettrogramma conserva massimo 120 finestre successive, non un archivio permanente; con NOAA si aggiorna solo a nuova misura. L'esportazione JSON conserva il payload ricevuto (NOAA) e l'ultima finestra di campioni analizzata; per audio non salva automaticamente l'intero flusso.
+## Sources
+- NOAA: https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json and
+  https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json
+- USGS: https://www.usgs.gov/tools/web-service-geomagnetism-data ;
+  https://geomag.usgs.gov/ws/docs
+- EarthScope: https://service.earthscope.org/fdsnws/dataselect/1/ ;
+  https://ds.iris.edu/files/documents/GeoCSV.pdf
+- Sierra Nevada ELF: https://zenodo.org/records/6348930
+- Voyager: https://space.physics.uiowa.edu/plasma-wave/voyager-audio.html ;
+  https://space.physics.uiowa.edu/plasma-wave/voyager/v1pws_jupiter_flyby.html
+  Original space audio recordings provided courtesy of NASA and the University
+  of Iowa (CC BY 3.0 for the Jupiter recording).
+- Pulsars: https://www.jb.man.ac.uk/pulsar/Education/Sounds/
+- Radio JOVE: https://rag.mbo.org.au/jove_audio/
+- Images: https://science.nasa.gov/resource/blue-marble/ ;
+  https://sdo.gsfc.nasa.gov/ ;
+  https://science.nasa.gov/photojournal/voyager-the-explorer/
 
-## Fonti e licenze
-- NOAA SWPC RTSW — [specifica aggiornata 2026](https://www.weather.gov/media/notification/pdf_2026/scn26-21_Data_Format_Changes_Impacting_SWPC_Products.pdf); [magnetometro](https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json), [vento](https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json).
-- NASA / University of Iowa — [Voyager PWS audio](https://space.physics.uiowa.edu/plasma-wave/voyager-audio.html) e [metadati PDS](https://pds.nasa.gov/ds-view/pds/viewBundle.jsp?identifier=urn%3Anasa%3Apds%3Avoyager1.pws.wf). I dati sono acquisiti con AGC; possibili lacune e rumori strumentali. L'archivio audio dell'università ha proprie condizioni: nessun file viene redistribuito dal progetto.
-- University of Manchester — [Jodrell Bank Pulsar Sounds](https://www.jb.man.ac.uk/pulsar/Education/Sounds/).
-- MBO Radio Astronomy — [Radio JOVE live](https://rag.mbo.org.au/jove_audio/), [documentazione ricevitore](https://rag.mbo.org.au/jove/); possibili interferenze terrestri e riavvio del flusso ogni ora.
-- GitHub Pages — [configurazione sito statico](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+The code license does not apply to RIYU marks, third-party imagery, audio,
+provider data or fonts. Follow each provider's terms and attribution.
+No affiliation or scientific endorsement is implied.
 
-Le fonti sono documentate e linkate; l'accesso remoto dal browser e il CORS non sono stati verificati nel workspace. Nessuna affiliazione con NASA, NOAA o gli osservatori. Non si dimostra un messaggio, origine intelligente o nuova scoperta da un'immagine del campo.
-
-## Collaudo
-`npm test`: 7 test numerici/validazione passati. Il test FFT verifica la frequenza e ampiezza della sinusoide di riferimento (test sintetico isolato, 32768 campioni, ampiezza 1e-6).
-`node tests/browser.test.cjs`: test end-to-end con Playwright e Chromium (se installati). Impostare CHROMIUM_PATH se serve. Il tentativo in questo workspace è stato bloccato dall'assenza del binario Chromium. Non dichiarato superato. I test sintetici non alimentano l'app pubblica.
+## Validation
+`npm test`: 12 unit/fixture tests passed locally, including weak-tone FFT,
+short windows, silence, deterministic density, segment boundaries, IAGA and
+GeoCSV fixture parsing, correlation and contrast. Static HTML hook check:
+60 referenced IDs present with no duplicates. JavaScript syntax checked.
+Browser integration test attempted; Chromium executable unavailable in the
+workspace, so rendering and remote source/CORS for v0.2.0 remain unverified.
+The NOAA and audio functions were exercised by the owner on v0.1.0; that is
+not an end-to-end pass of this upgrade. No live Schumann or Radio JOVE feed
+is claimed. Image, font, API and remote audio availability depend on third
+parties. A successful fixture test does not prove a live endpoint works.

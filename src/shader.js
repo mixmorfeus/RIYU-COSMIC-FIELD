@@ -10,15 +10,15 @@ void main(){
  vec3 bg=vec3(.027,.047,.061);
  if(p.x<0.||p.x>1.||p.y<0.||p.y>1.){gl_FragColor=vec4(bg,1.);return;}
  float v=texture2D(density,p).r;
- float a=(1.-exp(-v*gain))*active;
- vec3 cold=vec3(.055,.48,.43),hot=vec3(.91,.97,.81);
+ float a=pow(clamp(v,0.,1.),gain)*active;
+ vec3 cold=vec3(.16,.42,.67),hot=vec3(.92,.97,1.);
  vec3 c=bg+mix(cold,hot,pow(a,2.4))*a;
  gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`;
 export class FieldRenderer {
  constructor(canvas){
   this.canvas=canvas;const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});
-  if(!gl)throw new Error('WebGL non disponibile');
+  if(!gl)throw new Error('WebGL unavailable');
   const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
   const p=this.program=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
   gl.useProgram(p);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
