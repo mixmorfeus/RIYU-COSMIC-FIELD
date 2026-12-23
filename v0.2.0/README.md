@@ -20,12 +20,14 @@ GitHub Pages can serve it from a branch or subdirectory.
   remote media requires CORS and may fail. Playback is not a live transmission.
 - Local audio or original NOAA JSON remains available in every domain.
 
-Context images are separate from signal rendering. The Earth image is a
-NASA/GSFC Blue Marble composite; solar context is an archived SDO/AIA
-171 Å image (2026-09-03); Voyager is a NASA/JPL-Caltech artist concept, not
-live navigation or ephemeris. These images may fail to load offline.
-The official RIYU PNG marks are unchanged. Michroma is loaded from Google
-Fonts with a system fallback.
+The control-room layout places acquisition and provenance on the left,
+astronomical context and the measured phase field in the center, plots on
+the right, and analysis/audio/event log in the instrument deck.
+Three original RIYU-generated illustrations are bundled as local WebP assets
+(Earth, Sun, deep space). They are decorative context, not observations,
+live images or positions. Official reference links are provided separately.
+The original RIYU PNG marks remain unchanged. Michroma uses a system fallback
+when the remote font is unavailable.
 
 ## Mathematical method
 One deterministic pipeline: delay pairs x(t), x(t−τ), histogram density,
@@ -78,9 +80,11 @@ No affiliation or scientific endorsement is implied.
 short windows, silence, deterministic density, segment boundaries, IAGA and
 GeoCSV fixture parsing, correlation and contrast. Static HTML hook check:
 60 referenced IDs present with no duplicates. JavaScript syntax checked.
-Browser integration test attempted; Chromium executable unavailable in the
-workspace, so rendering and remote source/CORS for v0.2.0 remain unverified.
+The revised UI preserves all 65 original HTML IDs; the 12 existing numerical
+tests were rerun successfully. The local Chromium executable is unavailable;
+visual/browser integration and live remote source/CORS remain unverified.
 The NOAA and audio functions were exercised by the owner on v0.1.0; that is
 not an end-to-end pass of this upgrade. No live Schumann or Radio JOVE feed
 is claimed. Image, font, API and remote audio availability depend on third
 parties. A successful fixture test does not prove a live endpoint works.
+
